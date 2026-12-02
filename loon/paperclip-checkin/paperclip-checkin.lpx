@@ -42,6 +42,7 @@ wedome = switch,true,tag=【味多美】签到
 lhtj = switch,true,tag=【龙湖天街】签到
 ppmt = switch,true,tag=【泡泡玛特】签到
 linli = switch,true,tag=【林里】签到
+myapi = switch,true,tag=【My API】签到
 push_key = input,"",tag=【小组件推送】推送密钥,desc=选填。填「复制 Loon 插件参数」里 push_key= 后面的值；发送密钥需勾选 widgets:reload、activities:start、activities:read-state、activities:update、activities:end 五项；留空则不推送，汇总照常；推送跟着签到汇总走，需打开「统一通知」
 widget_targets = input,"",tag=【小组件推送】小组件 ID,desc=选填。填 widget_targets= 后面的值，多个用英文逗号分隔
 activity_start_target = input,"",tag=【小组件推送】实时活动 ID,desc=选填。填 activity_start_target= 后面的值；填了会在锁屏开启或更新当天的签到实时活动
@@ -87,6 +88,7 @@ cron "10 8 * * *" then script("https://raw.githubusercontent.com/MaYIHEI/papercl
 cron "0 9 * * *" then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/miniprogram/lhtj/lhtj.js", {${merge}}) with tag="龙湖天街签到", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/lhtj.png", enable=${lhtj}
 cron "0 9 * * *" then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/miniprogram/ppmt/ppmt.js", {${merge}}) with tag="泡泡玛特签到", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/popmart.png", enable=${ppmt}
 cron "0 10 * * *" then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/miniprogram/linli/linli.js", {${merge}}) with tag="林里签到", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/linli.png", enable=${linli}
+cron "25 8 * * *" then script("https://raw.githubusercontent.com/jiuyueqingcheng/Egern/main/app/myapi/myapi.js", {${merge}}) with tag="My API 签到", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/paperclip-checkin.png", enable=${myapi}
 
 # ===== 以下只给桌面小组件用，不用小组件可以忽略 =====
 # 只在小组件请求 1.1.1.1/checkin/... 时运行，不会按时间触发，也不影响上面的定时签到
@@ -118,3 +120,4 @@ request if ${url} ~= /^http:\/\/1\.1\.1\.1\/checkin\/wedome(\?|$)/i then script(
 request if ${url} ~= /^http:\/\/1\.1\.1\.1\/checkin\/lhtj(\?|$)/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/miniprogram/lhtj/lhtj.js", {${merge}}) with tag="小组件 · 龙湖天街", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/paperclip-widget.png", timeout=60, enable=${lhtj}
 request if ${url} ~= /^http:\/\/1\.1\.1\.1\/checkin\/ppmt(\?|$)/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/miniprogram/ppmt/ppmt.js", {${merge}}) with tag="小组件 · 泡泡玛特", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/paperclip-widget.png", timeout=60, enable=${ppmt}
 request if ${url} ~= /^http:\/\/1\.1\.1\.1\/checkin\/linli(\?|$)/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/miniprogram/linli/linli.js", {${merge}}) with tag="小组件 · 林里", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/paperclip-widget.png", timeout=60, enable=${linli}
+request if ${url} ~= /^http:\/\/1\.1\.1\.1\/checkin\/myapi(\?|$)/i then script("https://raw.githubusercontent.com/jiuyueqingcheng/Egern/main/app/myapi/myapi.js", {${merge}}) with tag="小组件 · My API", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/paperclip-widget.png", timeout=60, enable=${myapi}
