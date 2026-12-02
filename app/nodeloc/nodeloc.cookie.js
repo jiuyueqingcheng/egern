@@ -11,7 +11,7 @@
  * [MITM]
  * hostname = www.nodeloc.com
  * [Script]
- * request if ${url} ~= /^https:\/\/www\.nodeloc\.com\/api\/v1\//i then
+ * request if ${url} ~= /^https:\/\/www\.nodeloc\.com\//i then
  * script("https://raw.githubusercontent.com/jiuyueqingcheng/Egern/main/app/nodeloc/nodeloc.cookie.js") with tag="NodeLoc Cookie",
  * img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/paperclip-cookie.png"
  *
@@ -20,7 +20,7 @@
  * hostname = www.nodeloc.com
  * [Script]
  * NodeLoc Cookie =
- * type=http-request,pattern=^https://www\.nodeloc\.com/api/v1/,requires-body=false,max-size=0,script-path=https://raw.githubusercontent.com/jiuyueqingcheng/Egern/main/app/nodeloc/nodeloc.cookie.js,img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/paperclip-cookie.png
+ * type=http-request,pattern=^https://www\.nodeloc\.com/,requires-body=false,max-size=0,script-path=https://raw.githubusercontent.com/jiuyueqingcheng/Egern/main/app/nodeloc/nodeloc.cookie.js,img-url=https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/paperclip-cookie.png
  *
  */
 
