@@ -1,8 +1,14 @@
 /**
  * NodeLoc · 会话 Cookie 抓取
  *
- * 抓取：用 Safari 打开 www.nodeloc.com 并登录，自动保存会话 Cookie
- * （登录接口要求人机验证，脚本无法自己登录，只能复用浏览器里登录好的会话）
+ * 抓取：用 Safari 打开 www.nodeloc.com 并登录（登录时勾上“记住我”，Cookie 更耐用），
+ * 自动保存会话 Cookie
+ *
+ * 做法（参考 nodeloc-surge-checkin-cookie 模块的 nodeloc-cookie-capture.js）：
+ * 从请求头里取出 Cookie，去掉 Cloudflare 的 __cf_bm / _cfuvid / cf_clearance，
+ * 只保留登录会话；请求头里只有 Cloudflare 的 Cookie（即没登录）时不保存，
+ * 避免把没用的 Cloudflare Cookie 当成登录凭证存下来。
+ * Cloudflare 的 Cookie 换得很快，存下来也没用，还可能过期后拖累签到请求。
  *
  * @Author: Muse
  * @Updated: 2026-12-02
@@ -27,42 +33,86 @@
 const $ = new Env("NodeLoc [Cookie]");
 
 const COOKIE_KEY = "nodeloc_cookie";
-const UA_KEY = "nodeloc_ua";
+const UPDATED_AT_KEY = "nodeloc_cookie_updated_at";
 const STATUS_KEY = "nodeloc_status";
 
+// Cloudflare 的 Cookie：不是登录会话，抓到了也没用，还可能过期很快，过滤掉。
+const CF_COOKIES = ["__cf_bm", "_cfuvid", "cf_clearance"];
+
 (function main() {
-    // 请求脚本:每次 API 请求头里有完整的会话 Cookie
-    const h = ($request.headers || {});
-    const cookie = (h["Cookie"] || h["cookie"] || "").trim();
-    const ua = (h["User-Agent"] || h["user-agent"] || "").trim();
+    const headers = (typeof $request !== "undefined" && $request && $request.headers) || {};
+    const rawCookie = getHeader(headers, "Cookie");
+
+    if (!rawCookie) { $.done(); return; }
 
     // 签到请求要和浏览器用同一个 UA,有变化就跟随保存
-    if (ua && ua !== $.getdata(UA_KEY)) $.setdata(ua, UA_KEY);
+    const ua = getHeader(headers, "User-Agent");
 
-    const old = $.getdata(COOKIE_KEY) || "";
+    if (ua && ua !== $.getdata("nodeloc_ua")) $.setdata(ua, "nodeloc_ua");
 
-    if (!cookie || cookie === old) { $.done(); return; }
+    const sessionCookie = extractSessionCookie(rawCookie);
 
-    $.setdata(cookie, COOKIE_KEY);
+    // Cookie 里只有 Cloudflare 的（没登录），不抓
+    if (!sessionCookie) { $.done(); return; }
 
-    // 会话 Cookie 会轮换,只有首次抓取或上次已过期时才弹通知并撤掉旧的签到结果
-    let needNotify = !old;
+    const stored = $.getdata(COOKIE_KEY) || "";
 
-    if (!needNotify) {
-        try {
-            const st = JSON.parse($.getdata(STATUS_KEY) || "null");
+    if (stored === sessionCookie) { $.done(); return; }
 
-            needNotify = st && st.s === "cookie";
-        } catch (e) {}
-    }
+    $.setdata(sessionCookie, COOKIE_KEY);
+    $.setdata(String(Date.now()), UPDATED_AT_KEY);
 
-    if (needNotify) {
-        $.setdata("", STATUS_KEY); // 新凭证待签到验证,先撤掉旧的签到结果
-        $.msg("NodeLoc", "✅ NodeLoc 登录凭证获取成功", "");
-    }
+    // 旧的签到结果是“登录已过期”时，新凭证到了先撤掉它，等下次签到重新验证
+    try {
+        const st = JSON.parse($.getdata(STATUS_KEY) || "null");
 
+        if (st && st.s === "cookie") $.setdata("", STATUS_KEY);
+    } catch (e) {}
+
+    $.msg("NodeLoc", "✅ NodeLoc 登录凭证获取成功", "");
     $.done();
 })();
+
+// 从 Cookie 请求头里去掉 Cloudflare 的 Cookie，只留登录会话。
+// 返回清理后的 Cookie 字符串；如果只剩 Cloudflare 的（即没登录），返回 ""。
+function extractSessionCookie(header) {
+    if (typeof header !== "string" || !header.trim()) return "";
+
+    const kept = [];
+
+    for (const part of header.split(";")) {
+        const item = part.trim();
+
+        if (!item) continue;
+
+        const eq = item.indexOf("=");
+        const name = (eq >= 0 ? item.slice(0, eq) : item).trim();
+
+        if (!name) continue;
+        if (CF_COOKIES.indexOf(name.toLowerCase()) >= 0) continue;
+
+        kept.push(item);
+    }
+
+    return kept.join("; ");
+}
+
+// 不区分大小写取请求头
+function getHeader(headers, name) {
+    if (!headers || typeof headers !== "object") return "";
+
+    const want = String(name).toLowerCase();
+
+    for (const key of Object.keys(headers)) {
+        if (key.toLowerCase() === want) {
+            const v = headers[key];
+
+            return Array.isArray(v) ? v.join("; ") : String(v == null ? "" : v);
+        }
+    }
+
+    return "";
+}
 
 function Env(s) {
     this.name = s;
