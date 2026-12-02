@@ -27,6 +27,8 @@ linghu = switch,true,tag=【灵狐灵购】签到
 newmixc = switch,true,tag=【一点万象】签到
 laifen = switch,true,tag=【徕芬】签到
 agentrouter = switch,true,tag=【AgentRouter】签到
+agentrouter_username = input,"",tag=【AgentRouter】账号,desc=网站账号或邮箱；本站签到就是重新登录，所以要填账号密码，不能只抓 Cookie
+agentrouter_password = input,"",tag=【AgentRouter】密码,desc=网站登录密码
 youpin = switch,true,tag=【小米有品】签到
 tingtingfm = switch,true,tag=【听听FM】签到
 wanda = switch,true,tag=【万达电影】签到
@@ -72,7 +74,7 @@ cron "33 8 * * *" then script("https://raw.githubusercontent.com/MaYIHEI/papercl
 cron "33 8 * * *" then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/linghu/linghu.js", {${merge}}) with tag="灵狐灵购签到", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/linghu.png", enable=${linghu}
 cron "37 8 * * *" then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/newmixc/newmixc.js", {${merge}}) with tag="一点万象签到", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/newmixc.png", enable=${newmixc}
 cron "40 8 * * *" then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/laifen/laifen.js", {${merge}}) with tag="徕芬签到", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/laifen.png", enable=${laifen}
-cron "0 9 * * *" then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/agentrouter/agentrouter.js", {${merge}}) with tag="AgentRouter 签到", img_url="https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/agentrouter/icon.png", timeout=300, enable=${agentrouter}
+cron "0 9 * * *" then script("https://raw.githubusercontent.com/jiuyueqingcheng/Egern/main/app/agentrouter/agentrouter.js", {${merge}, ${agentrouter_username}, ${agentrouter_password}}) with tag="AgentRouter 签到", img_url="https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/agentrouter/icon.png", timeout=300, enable=${agentrouter}
 cron "5 9 * * *" then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/youpin/youpin.js", {${merge}}) with tag="小米有品签到", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/youpin.png", enable=${youpin}
 cron "20 9 * * *" then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/tingtingfm/tingtingfm.js", {${merge}}) with tag="听听FM 签到", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/tingtingfm.png", enable=${tingtingfm}
 cron "20 9 * * *" then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/wanda/wanda.js", {${merge}}) with tag="万达电影签到", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/wanda.png", enable=${wanda}
@@ -121,3 +123,4 @@ request if ${url} ~= /^http:\/\/1\.1\.1\.1\/checkin\/lhtj(\?|$)/i then script("h
 request if ${url} ~= /^http:\/\/1\.1\.1\.1\/checkin\/ppmt(\?|$)/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/miniprogram/ppmt/ppmt.js", {${merge}}) with tag="小组件 · 泡泡玛特", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/paperclip-widget.png", timeout=60, enable=${ppmt}
 request if ${url} ~= /^http:\/\/1\.1\.1\.1\/checkin\/linli(\?|$)/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/miniprogram/linli/linli.js", {${merge}}) with tag="小组件 · 林里", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/paperclip-widget.png", timeout=60, enable=${linli}
 request if ${url} ~= /^http:\/\/1\.1\.1\.1\/checkin\/myapi(\?|$)/i then script("https://raw.githubusercontent.com/jiuyueqingcheng/Egern/main/app/myapi/myapi.js", {${merge}}) with tag="小组件 · My API", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/paperclip-widget.png", timeout=60, enable=${myapi}
+request if ${url} ~= /^http:\/\/1\.1\.1\.1\/checkin\/agentrouter(\?|$)/i then script("https://raw.githubusercontent.com/jiuyueqingcheng/Egern/main/app/agentrouter/agentrouter.js", {${merge}, ${agentrouter_username}, ${agentrouter_password}}) with tag="小组件 · AgentRouter", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/paperclip-widget.png", timeout=120, enable=${agentrouter}
